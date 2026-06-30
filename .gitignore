@@ -1,0 +1,12 @@
+# Ignore tất cả
+/*
+
+# Cho phép Git nhìn vào Assets
+!/Assets/
+
+# Trong Assets, ignore hết trừ Scripts
+/Assets/*
+!/Assets/Scripts/
+
+# Giữ lại .gitignore
+!/.gitignore
