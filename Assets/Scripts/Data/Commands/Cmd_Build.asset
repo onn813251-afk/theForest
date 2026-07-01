@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb4b5b7a8991aab449609ba4b13f9874, type: 3}
+  m_Name: Cmd_Build
+  m_EditorClassIdentifier: Assembly-CSharp::Companion.Data.Cmd_Build
+  commandId: cmd_build
+  description: "Y\xEAu c\u1EA7u Kelvin x\xE2y d\u1EF1ng c\xF4ng tr\xECnh \u0111\u01B0\u1EE3c
+    ch\u1EC9 \u0111\u1ECBnh."
+  action: 0
+  continueUntilResourcesExhausted: 1

@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 using TheForest.Player;
+using Companion.Data; // Bổ sung để nhận diện cấu trúc CompanionState của Kelvin
 
 namespace TheForest.UI
 {
@@ -81,7 +82,7 @@ namespace TheForest.UI
 
             UpdateGreyZone();
 
-            // Prompt tương tác (Bao gồm cả Cành cây, Đồ ăn và Ám Sát quái)
+            // Prompt tương tác (Bao gồm cả Cành cây, Đồ ăn và Á Sát quái)
             if (raycaster != null && interactPromptRoot != null)
             {
                 bool show = raycaster.HasTarget;
@@ -93,7 +94,17 @@ namespace TheForest.UI
             }
         }
 
-        // ---- Xử lý event ----
+        // ---- Xử lý event hệ thống Companion ----
+
+        /// <summary>
+        /// Hàm tiếp nhận trạng thái Dynamic từ CompanionStateListener dội về.
+        /// </summary>
+        public void OnCompanionStateChanged(CompanionState state)
+        {
+            Debug.Log($"[HUDManager] Đã nhận trạng thái mới từ Kelvin: {state}");
+        }
+
+        // ---- Xử lý event nội bộ Survival ----
 
         private void HandleEnergyLow()
         {

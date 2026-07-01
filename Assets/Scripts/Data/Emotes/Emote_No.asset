@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4435ac108465abd438258f6f3e218c80, type: 3}
+  m_Name: Emote_No
+  m_EditorClassIdentifier: Assembly-CSharp::Companion.Data.EmoteDefinitionSO
+  emoteName: No
+  clip: {fileID: -203655887218126122, guid: 0bf5c6d5fe6ae7343a7e938fb893feca, type: 3}
+  layerWeight: 1
+  isReciprocal: 0
