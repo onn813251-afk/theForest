@@ -1,39 +1,26 @@
-﻿using System.Collections.Generic;
+﻿using Companion.Events;
 using UnityEngine;
 
 namespace TheForest.AI
 {
     /// <summary>
-    /// Bus tiếng động đơn giản: player gọi EmitNoise khi sprint/chặt cây/bắn,
-    /// mọi CannibalAI đã đăng ký sẽ tự kiểm tra có nghe thấy không.
+    /// Cầu nối tiếng động. GIỮ API tĩnh EmitNoise(...) cũ để tương thích ngược,
+    /// nhưng publish lên NoiseEventChannelSO thay vì gọi trực tiếp từng listener.
+    /// Không còn giữ danh sách CannibalAI/AnimalAI (đã sửa bug lệch index cũ).
+    ///
+    /// Gán channel một lần lúc khởi động (VD trong một bootstrapper) qua SetChannel().
     /// </summary>
     public static class NoiseSystem
     {
-        private static readonly List<CannibalAI> _listeners = new List<CannibalAI>();
+        private static NoiseEventChannelSO _channel;
 
-        private static readonly List<AnimalAI> _animals = new List<AnimalAI>();
-
-        public static void Register(CannibalAI ai)
-        {
-            if (ai != null && !_listeners.Contains(ai)) _listeners.Add(ai);
-        }
-        public static void Unregister(CannibalAI ai) => _listeners.Remove(ai);
+        public static void SetChannel(NoiseEventChannelSO channel) => _channel = channel;
 
         /// <summary>loudness: 1 = bình thường (chặt cây), &gt;1 to hơn, &lt;1 nhỏ (đi bộ).</summary>
-        public static void EmitNoise(Vector3 position, float loudness = 1f)
+        public static void EmitNoise(Vector3 position, float loudness = 1f, Transform source = null)
         {
-            for (int i = _listeners.Count - 1; i >= 0; i--)
-            {
-                if (_listeners[i] == null) { _listeners.RemoveAt(i); continue; }
-                _listeners[i].HearNoise(position, loudness);
-                if (_animals[i] == null) { _animals.RemoveAt(i); continue; }
-                _animals[i].HearNoise(position, loudness);
-            }
+            if (_channel == null) return; // chưa wire channel: bỏ qua an toàn
+            _channel.Raise(new NoiseEvent(position, loudness, source));
         }
-        public static void RegisterAnimal(AnimalAI a)
-        { if (a != null && !_animals.Contains(a)) _animals.Add(a); }
-        public static void UnregisterAnimal(AnimalAI a) => _animals.Remove(a);
-
-
     }
 }

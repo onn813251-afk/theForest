@@ -1,12 +1,16 @@
 ﻿using System;
 using UnityEngine;
 using TheForest.Interaction;
+using Companion.Events;
 
 namespace TheForest.AI
 {
     [RequireComponent(typeof(CannibalAI))]
     public class CannibalHealth : MonoBehaviour, IChoppable
     {
+        [Header("Event Channels")]
+        [SerializeField] private AggressionEventChannelSO aggressionChannel;
+
         [Header("Máu")]
         [SerializeField] private float maxHealth = 60f;
         [SerializeField] private float health = 60f;
@@ -90,10 +94,7 @@ namespace TheForest.AI
             if (_ai != null)
             {
                 int zone = _ai.ZoneId;
-                if (AggressionManager.Instance != null)
-                {
-                    AggressionManager.Instance.AddLocalAggression(zone, 0.4f);
-                }
+                aggressionChannel?.Raise(new AggressionDelta(zone, 0.4f));
 
                 _ai.OnDeath();
                 _ai.NotifyAllyDied(transform.position);

@@ -2,6 +2,7 @@
 using UnityEngine.AI;
 using TheForest.Player;
 using TheForest.World;
+using Companion.Events;
 
 namespace TheForest.AI
 {
@@ -10,6 +11,10 @@ namespace TheForest.AI
     [RequireComponent(typeof(NavMeshAgent))]
     public class CannibalAI : MonoBehaviour
     {
+        [Header("Event Channels (Bus)")]
+        [SerializeField] private NoiseEventChannelSO noiseChannel;
+        [SerializeField] private AggressionEventChannelSO aggressionChannel;
+
         [Header("Mục tiêu")]
         [SerializeField] private Transform player;
         [SerializeField] private SurvivalStats playerStats;
@@ -156,13 +161,22 @@ namespace TheForest.AI
             }
 
             if (_attack != null) attackRange = _attack.AttackRange;
-
-            NoiseSystem.Register(this);
         }
 
-        private void OnDestroy()
+        private void OnEnable()
         {
-            NoiseSystem.Unregister(this);
+            if (noiseChannel != null) noiseChannel.Register(OnNoiseHeard);
+        }
+
+        private void OnDisable()
+        {
+            if (noiseChannel != null) noiseChannel.Unregister(OnNoiseHeard);
+        }
+
+        // Adapter: bus -> logic nghe cũ. Người nghe tự quyết có nghe được không.
+        private void OnNoiseHeard(NoiseEvent e)
+        {
+            HearNoise(e.Position, e.Loudness);
         }
 
         public void SetGroup(CannibalGroup g) => _group = g;
@@ -202,8 +216,8 @@ namespace TheForest.AI
                 {
                     EnterFear(fire.Position);
                     TickFear(fire.Position);
-                    if (AggressionManager.Instance != null)
-                        AggressionManager.Instance.AddLocalAggression(zoneId, -fearStr * 0.5f * Time.deltaTime);
+
+                    aggressionChannel?.Raise(new AggressionDelta(zoneId, -fearStr * 0.5f * Time.deltaTime));
 
                     if (locomotionAnimator != null) locomotionAnimator.SetFloat(SpeedParam, _agent.velocity.magnitude);
                     return;

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using TheForest.World;
+using Companion.Events;
 
 namespace TheForest.AI
 {
@@ -18,6 +19,9 @@ namespace TheForest.AI
 
         [Header("Tham chiếu")]
         [SerializeField] private DayNightCycle dayNight;
+
+        [Header("Event Channel (Bus)")]
+        [SerializeField] private AggressionEventChannelSO aggressionChannel;
 
         [Header("Global aggression (theo ngày)")]
         [Tooltip("Giá trị global ngày 1.")]
@@ -59,12 +63,19 @@ namespace TheForest.AI
         private void OnEnable()
         {
             if (dayNight != null) dayNight.OnNewDay += HandleNewDay;
+            if (aggressionChannel != null) aggressionChannel.Register(OnAggressionDelta);
         }
 
         private void OnDisable()
         {
             if (dayNight != null) dayNight.OnNewDay -= HandleNewDay;
+            if (aggressionChannel != null) aggressionChannel.Unregister(OnAggressionDelta);
             if (Instance == this) Instance = null;
+        }
+
+        private void OnAggressionDelta(AggressionDelta d)
+        {
+            AddLocalAggression(d.ZoneId, d.Amount);
         }
 
         private void Update()

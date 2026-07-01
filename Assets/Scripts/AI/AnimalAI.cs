@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.AI;
 using TheForest.Player;
+using Companion.Events;
 
 namespace TheForest.AI
 {
@@ -16,6 +17,9 @@ namespace TheForest.AI
     [RequireComponent(typeof(NavMeshAgent))]
     public class AnimalAI : MonoBehaviour
     {
+        [Header("Event Channels (Bus)")]
+        [SerializeField] private NoiseEventChannelSO noiseChannel;
+
         [Header("Loài")]
         [SerializeField] private AnimalKind kind = AnimalKind.Deer;
 
@@ -56,10 +60,22 @@ namespace TheForest.AI
             _home = transform.position;
             var p = GameObject.FindGameObjectWithTag("Player");
             if (p != null) { _player = p.transform; _playerStats = p.GetComponent<SurvivalStats>(); }
-            NoiseSystem.RegisterAnimal(this);
         }
 
-        private void OnDestroy() => NoiseSystem.UnregisterAnimal(this);
+        private void OnEnable()
+        {
+            if (noiseChannel != null) noiseChannel.Register(OnNoiseHeard);
+        }
+
+        private void OnDisable()
+        {
+            if (noiseChannel != null) noiseChannel.Unregister(OnNoiseHeard);
+        }
+
+        private void OnNoiseHeard(NoiseEvent e)
+        {
+            HearNoise(e.Position, e.Loudness);
+        }
 
         private void Update()
         {
